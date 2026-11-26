@@ -1,4 +1,7 @@
 package lt.tripbuddy.model.dto;
 
-public class TripResponse {
+import java.util.List;
+
+public record TripResponse(Long id, String name, List<MemberItem> members) {
+    public record MemberItem(Long id, String name) {}
 }

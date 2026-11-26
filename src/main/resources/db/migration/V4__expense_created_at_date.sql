@@ -1,0 +1,2 @@
+ALTER TABLE expense ALTER COLUMN created_at TYPE DATE USING created_at::date;
+ALTER TABLE expense ALTER COLUMN created_at SET DEFAULT CURRENT_DATE;

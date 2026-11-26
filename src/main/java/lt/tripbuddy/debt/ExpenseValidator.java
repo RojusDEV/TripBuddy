@@ -5,16 +5,21 @@ import java.util.List;
 import java.util.Set;
 
 public class ExpenseValidator {
-    public void validateMembers(List<Long> memberIds) {
+    public void validate(List<ExpenseInput> expenses, List<Long> memberIds) {
+        validateMembers(memberIds);
+        expenses.forEach(expense -> validateExpense(expense, memberIds));
+    }
+
+    private void validateMembers(List<Long> memberIds) {
         if(memberIds == null || memberIds.isEmpty()) {
             throw new InvalidExpenseException("Kelionėje nėra narių");
         }
         if(new HashSet<>(memberIds).size() != memberIds.size()) {
-            throw new InvalidExpenseException("Kelionės narių grupėję yra pasikartojančių narių");
+            throw new InvalidExpenseException("Kelionės narių grupėje yra pasikartojančių narių");
         }
     }
 
-    public void validateExpense(ExpenseInput expense, List<Long> memberIds) {
+    private void validateExpense(ExpenseInput expense, List<Long> memberIds) {
         validateAmount(expense);
         validatePayer(expense, memberIds);
         validateParticipants(expense, memberIds);
