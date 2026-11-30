@@ -198,17 +198,3 @@ Duomenys saugomi Docker tome. Norint išvalyti pakeitimus ir grįžti į pradin�
 docker compose down -v
 ```
 Kitą kartą paleidus programą duomenų bazė bus sukurta iš naujo su pradiniais duomenimis.
-
-## Projekto struktūra
-
-```text
-lt.tripbuddy
-├── controller   REST kontroleriai
-├── service      verslo logika ir duomenų konvertavimas
-├── debt         skolų skaičiavimo modulis (gryna Java)
-├── repository   duomenų prieiga (Spring Data JPA, filtravimas pagal tenant_id)
-├── model        duomenų bazės esybės (Entity) ir DTO
-├── tenant       X-Tenant-Id antraštės filtras ir kontekstas
-├── exception    klaidų apdorojimas ir HTTP statusų grąžinimas
-└── config       projekto konfigūracija
-```
