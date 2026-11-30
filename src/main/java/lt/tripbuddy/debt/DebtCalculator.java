@@ -70,7 +70,11 @@ public class DebtCalculator {
     }
     List<Transfer> planTransfers(Map<Long, Long> balances) {
         Map<Long, Long> openBalances = new LinkedHashMap<>();
-        balances.forEach((id, cents) -> { if (cents != 0) openBalances.put(id, cents); });
+        balances.forEach((id, cents) -> {
+            if (cents != 0) {
+                openBalances.put(id, cents);
+            }
+        });
 
         List<Transfer> transfers = new ArrayList<>();
         while (!openBalances.isEmpty()) {

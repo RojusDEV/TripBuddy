@@ -20,7 +20,6 @@ import lombok.NoArgsConstructor;
 @Table(name = "expense_share")
 @IdClass(ExpenseShare.Key.class)
 public class ExpenseShare {
-
     public record Key(Long expense, Long member) {}
 
     @Id
