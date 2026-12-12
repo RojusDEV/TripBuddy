@@ -63,9 +63,11 @@ Windows PowerShell / cmd:
 Testų aprašymas:
 * `DebtCalculatorTest` (įprastas scenarijus): Ugnius sumoka 200 €, Saulius 100 €, Karolis 0 € -> Karolis perveda Ugniui 100 €.
 * `DebtCalculatorTest` (ribinis scenarijus): 100 € dalijama trims -> 33.34 / 33.33 / 33.33 €.
+* `DebtCalculatorTest` (taisyklė `PAYER`): 100 € sumoka Saulius, dalijama trims -> likęs centas tenka Sauliui (33.33 / 33.34 / 33.33 €).
 * `DebtCalculatorTest` (validacija): kai rankinių dalių suma (350 €) nesutampa su išlaidos suma (300 €), išlaida atmetama.
 * `TenantIsolationTest`: klientas B negali pasiekti ar keisti kliento A duomenų (gauna 404).
-  *Pastaba: `TenantIsolationTest` naudoja Testcontainers, todėl paleidžiant testus turi veikti Docker.*
+* `TenantSettingsTest`: kliento 2 cento taisyklės pakeitimas pakeičia tik kliento 2 skolas, kliento 1 rezultatas lieka toks pat.
+  *Pastaba: `TenantIsolationTest` ir `TenantSettingsTest` naudoja Testcontainers, todėl paleidžiant testus turi veikti Docker.*
 
 ## Klientai (Multitenancy)
 
@@ -78,12 +80,27 @@ Pradiniai duomenys (įkeliami per Flyway):
 | `1` | Studentų klubas | 1 – Savaitgalis Rygoje | 1 Ugnius, 2 Saulius, 3 Karolis |
 | `2` | Žygeivių draugija | 2 – Žygis Kuršių nerijoje | 4 Ona, 5 Petras |
 
+Abu klientai taip pat turi vienodą kelionę „Savaitgalis Taline“ (klientas 1 – kelionė 3, klientas 2 – kelionė 4): Ugnius, Saulius ir Karolis lygiai dalijasi 100 € vakarienę, kurią sumokėjo Saulius. Ji skirta klientų nustatymams palyginti.
+
 Kelionėje Nr. 1 jau įvesta viena išlaida: „Pramogos“ (300 €, sumokėjo Ugnius, dalijama visiems trims po lygiai).
+
+## Kliento nustatymas: likusio cento taisyklė
+
+Kai suma nesidalija po lygiai, likę centai paskirstomi pagal kliento pasirinktą taisyklę:
+
+| Reikšmė | Kam tenka likę centai | 100 € trims, moka Saulius |
+| :--- | :--- | :--- |
+| `FIRST_MEMBERS` (numatytoji) | Pirmiesiems dalyviams pagal narių sąrašą, po 1 ct | 33.34 / 33.33 / 33.33 |
+| `PAYER` | Mokėtojui; jei jis išlaidoje nedalyvauja – kaip `FIRST_MEMBERS` | 33.33 / 33.34 / 33.33 |
+
+Taisyklės aprašytos `RemainderPolicy`, o `DebtCalculator` jas tik pritaiko, todėl naujai taisyklei skaičiuoklės keisti nereikia. Skolos apskaičiuojamos kiekvienos užklausos metu, todėl pakeista taisyklė galioja ir anksčiau įvestoms išlaidoms. Rankiniu būdu padalytoms išlaidoms ji netaikoma.
 
 ## API endpointai
 
 | Metodas | Kelias | Paskirtis |
 | :--- | :--- | :--- |
+| GET | `/api/settings` | Kliento nustatymai |
+| PUT | `/api/settings` | Kliento nustatymų keitimas, pvz. `{ "remainderPolicy": "PAYER" }` |
 | GET | `/api/trips` | Kliento kelionių sąrašas |
 | GET | `/api/trips/{id}` | Kelionės informacija ir nariai |
 | POST | `/api/trips/{id}/members` | Naujo nario pridėjimas |
@@ -108,6 +125,8 @@ Kelionėje Nr. 1 jau įvesta viena išlaida: „Pramogos“ (300 €, sumokėjo 
 2. **Apvalinimo tikrinimas:** Pridėkite išlaidą „Vakarienė“ (100 €, sumokėjo Ugnius, dalijama lygiai). Dalys pasiskirsto po 33.34 / 33.33 / 33.33 € (likęs centas skiriamas pirmam nariui sąraše). Balansai: Ugnius +266.66 €, Saulius −133.33 €, Karolis −133.33 €, o visų balansų suma lieka lygi 0.
 3. **Klaidos atvejis:** Kurdami 300 € išlaidą pasirinkite „Rankinės dalys“ ir įveskite 100 / 100 / 150. Sistema parodys klaidą `Išlaidos dalių suma (350.00 €) neatitinka bendros išlaidos sumos (300.00 €)` ir įrašo neišsaugos.
 4. **Klientų atskyrimas:** Perjunkite klientą į `2`. Sąraše matysite tik „Žygis Kuršių nerijoje“ (Rygos kelionė nepasiekiama).
+5. **Kliento nustatymas:** Klientui `2` pasirinkite „Likęs centas tenka: išlaidos mokėtojui“ ir atidarykite „Savaitgalis Taline“: dalys 33.33 / 33.34 / 33.33 €. Perjunkite į klientą `1` ir atidarykite tokią pat kelionę: dalys lieka 33.34 / 33.33 / 33.33 €.
+
 ### 2. Per API (`curl`)
 
 Kiekvienam žingsniui pateiktos dvi komandų versijos:

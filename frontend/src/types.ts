@@ -38,6 +38,12 @@ export type Expense = {
     shares: Record<number, number | null>;
 };
 
+export type RemainderPolicy = "FIRST_MEMBERS" | "PAYER";
+
+export type TenantSettings = {
+    remainderPolicy: RemainderPolicy;
+};
+
 export type NewExpense = {
     payerId: number;
     amount: number | null;

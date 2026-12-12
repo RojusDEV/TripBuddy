@@ -1,4 +1,10 @@
-import type { Debts, Expense, NewExpense, Trip } from "./types";
+import type {
+    Debts,
+    Expense,
+    NewExpense,
+    TenantSettings,
+    Trip,
+} from "./types";
 
 const request = async <T>(
     tenantId: string,
@@ -26,14 +32,19 @@ const tenantClient = (tenantId: string) => ({
     get: <T>(path: string) => request<T>(tenantId, path),
     post: <T>(path: string, body: unknown) =>
         request<T>(tenantId, path, "POST", body),
+    put: <T>(path: string, body: unknown) =>
+        request<T>(tenantId, path, "PUT", body),
 });
 
 const tripPath = (id: string, resource = "") => `/trips/${id}${resource}`;
 
 export const tripApi = (tenantId: string) => {
-    const { get, post } = tenantClient(tenantId);
+    const { get, post, put } = tenantClient(tenantId);
 
     return {
+        getSettings: () => get<TenantSettings>("/settings"),
+        updateSettings: (settings: TenantSettings) =>
+            put<TenantSettings>("/settings", settings),
         listTrips: () => get<Trip[]>("/trips"),
         getTrip: (id: string) => get<Trip>(tripPath(id)),
         getExpenses: (id: string) => get<Expense[]>(tripPath(id, "/expenses")),

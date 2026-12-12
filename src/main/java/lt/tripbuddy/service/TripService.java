@@ -4,6 +4,7 @@ import lt.tripbuddy.debt.DebtCalculator;
 import lt.tripbuddy.debt.DebtResult;
 import lt.tripbuddy.debt.ExpenseInput;
 import lt.tripbuddy.debt.ExpenseValidator;
+import lt.tripbuddy.debt.RemainderPolicy;
 import lt.tripbuddy.exception.TripNotFoundException;
 import lt.tripbuddy.model.dto.AddMemberRequest;
 import lt.tripbuddy.model.dto.CreateExpenseRequest;
@@ -35,6 +36,7 @@ public class TripService {
     private final ExpenseRepository expenseRepository;
     private final ExpenseValidator expenseValidator;
     private final DebtCalculator debtCalculator;
+    private final TenantSettingsService tenantSettingsService;
 
     @Transactional(readOnly = true)
     public List<TripResponse> listTrips() {
@@ -89,7 +91,8 @@ public class TripService {
                 .map(TripMapper::fromEntity)
                 .toList();
 
-        DebtResult result = debtCalculator.calculate(memberIds(trip), expenses);
+        RemainderPolicy remainderPolicy = tenantSettingsService.getSettings().remainderPolicy();
+        DebtResult result = debtCalculator.calculate(memberIds(trip), expenses, remainderPolicy);
         return TripMapper.toDebtResponse(trip, result);
     }
 

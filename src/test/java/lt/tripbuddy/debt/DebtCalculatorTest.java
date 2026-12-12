@@ -58,6 +58,19 @@ class DebtCalculatorTest {
     }
 
     @Test
+    @DisplayName("Taisyklė PAYER: 100 € sumoka Saulius, dalijama trims → likęs centas tenka Sauliui")
+    void testRemainderGoesToPayer() {
+        DebtResult result = calculator.calculate(NARIAI, List.of(
+                ExpenseInput.equalSplit(SAULIUS, 10000, NARIAI)), RemainderPolicy.PAYER);
+
+        assertThat(result.shareCents()).containsExactly(
+                entry(UGNIUS, 3333L), entry(SAULIUS, 3334L), entry(KAROLIS, 3333L));
+        assertThat(result.transfers()).containsExactly(
+                new Transfer(UGNIUS, SAULIUS, 3333),
+                new Transfer(KAROLIS, SAULIUS, 3333));
+    }
+
+    @Test
     @DisplayName("Klaida: rankinių dalių suma 350 € ≠ išlaidos suma 300 € → išlaida atmetama")
     void testErrorCaseAmountMismatch() {
         Map<Long, Long> shares = new LinkedHashMap<>();

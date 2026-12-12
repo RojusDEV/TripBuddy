@@ -18,6 +18,10 @@ public class DebtCalculator {
     }
 
     public DebtResult calculate(List<Long> memberIds, List<ExpenseInput> expenses) {
+        return calculate(memberIds, expenses, RemainderPolicy.FIRST_MEMBERS);
+    }
+
+    public DebtResult calculate(List<Long> memberIds, List<ExpenseInput> expenses, RemainderPolicy remainderPolicy) {
         validator.validate(expenses, memberIds);
 
         Map<Long, Long> paid = zeroMap(memberIds);
@@ -25,14 +29,15 @@ public class DebtCalculator {
 
         for (ExpenseInput expense : expenses) {
             paid.merge(expense.payerId(), expense.amountCents(), Long::sum);
-            splitShares(expense, memberIds).forEach((id, cents) -> share.merge(id, cents, Long::sum));
+            splitShares(expense, memberIds, remainderPolicy).forEach((id, cents) -> share.merge(id, cents, Long::sum));
         }
 
         Map<Long, Long> balances = calculateBalances(paid, share);
         List<Transfer> transfers = planTransfers(balances);
         return new DebtResult(paid, share, balances, transfers);
     }
-    Map<Long, Long> splitShares(ExpenseInput expense, List<Long> memberIds) {
+
+    Map<Long, Long> splitShares(ExpenseInput expense, List<Long> memberIds, RemainderPolicy remainderPolicy) {
         if (expense.hasCustomShares()) {
             return new LinkedHashMap<>(expense.customShares());
         }
@@ -43,10 +48,11 @@ public class DebtCalculator {
 
         long base = expense.amountCents() / participants.size();
         long remainder = expense.amountCents() % participants.size();
+        Map<Long, Long> extraCents = remainderPolicy.distribute(remainder, expense.payerId(), participants);
 
         Map<Long, Long> shares = new LinkedHashMap<>();
-        for (int i = 0; i < participants.size(); i++) {
-            shares.put(participants.get(i), base + (i < remainder ? 1 : 0));
+        for (Long participant : participants) {
+            shares.put(participant, base + extraCents.getOrDefault(participant, 0L));
         }
         return shares;
     }

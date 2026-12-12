@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { tripApi } from "./api";
-import type { Debts, Expense, NewExpense, Trip } from "./types";
+import type {
+    Debts,
+    Expense,
+    NewExpense,
+    TenantSettings,
+    Trip,
+} from "./types";
 
 type TripDetails = {
     trip: Trip;
@@ -9,6 +15,7 @@ type TripDetails = {
 };
 
 export const useTrips = (tenantId: string) => {
+    const [settings, setSettings] = useState<TenantSettings | null>(null);
     const [trips, setTrips] = useState<Trip[]>([]);
     const [tripId, setTripId] = useState("");
     const [details, setDetails] = useState<TripDetails | null>(null);
@@ -27,7 +34,15 @@ export const useTrips = (tenantId: string) => {
         }
     };
 
-    const loadTrips = async () => setTrips(await api.listTrips());
+    const loadTenant = async () => {
+        setSettings(null);
+        const [settings, trips] = await Promise.all([
+            api.getSettings(),
+            api.listTrips(),
+        ]);
+        setSettings(settings);
+        setTrips(trips);
+    };
 
     const openTrip = async (id: string) => {
         setTripId(id);
@@ -49,10 +64,11 @@ export const useTrips = (tenantId: string) => {
 
     useEffect(() => {
         openTrip("");
-        tryAction(loadTrips);
+        tryAction(loadTenant);
     }, [tenantId]);
 
     return {
+        settings,
         trips,
         tripId,
         trip: details?.trip,
@@ -60,6 +76,10 @@ export const useTrips = (tenantId: string) => {
         debts: details?.debts,
         error,
         selectTrip: (id: string) => tryAction(() => openTrip(id)),
+        updateSettings: (settings: TenantSettings) =>
+            changeTrip(async () =>
+                setSettings(await api.updateSettings(settings)),
+            ),
         addMember: (name: string) => changeTrip(() => api.addMember(tripId, name)),
         addExpense: (expense: NewExpense) =>
             changeTrip(() => api.addExpense(tripId, expense)),
