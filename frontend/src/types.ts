@@ -1,3 +1,10 @@
+export type Session = {
+    token: string;
+    username: string;
+    tenantName: string;
+    role: "ADMIN" | "USER";
+};
+
 export type Member = {
     id: number;
     name: string;

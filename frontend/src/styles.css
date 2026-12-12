@@ -74,6 +74,10 @@ button {
     min-width: 6.25em;
 }
 
+.form-row--login .form-row__label {
+    min-width: 6.25em;
+}
+
 .form-row__text {
     color: var(--muted);
 }
@@ -89,6 +93,14 @@ button {
 .form-row__input:focus {
     outline: 2px solid var(--primary);
     outline-offset: -1px;
+}
+
+.session-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
 }
 
 .button {

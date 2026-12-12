@@ -1,56 +1,24 @@
-import { useState } from "react";
-import { useTrips } from "./useTrips";
-import TripPicker from "./components/TripPicker";
-import SettingsCard from "./components/SettingsCard";
-import MemberList from "./components/MemberList";
-import ExpenseForm from "./components/ExpenseForm";
-import ExpenseList from "./components/ExpenseList";
-import DebtSummary from "./components/DebtSummary";
+import { useSession } from "./useSession";
+import LoginForm from "./components/LoginForm";
+import SessionBar from "./components/SessionBar";
+import TripDashboard from "./components/TripDashboard";
 
 const App = () => {
-    const [tenantId, setTenantId] = useState("1");
-    const {
-        settings,
-        trips,
-        tripId,
-        trip,
-        expenses,
-        debts,
-        error,
-        selectTrip,
-        updateSettings,
-        addMember,
-        addExpense,
-    } = useTrips(tenantId);
+    const { session, login, logout } = useSession();
 
     return (
         <main className="app">
             <h1 className="app__title">TripBuddy</h1>
-            <TripPicker
-                tenantId={tenantId}
-                onTenantChange={setTenantId}
-                trips={trips}
-                tripId={tripId}
-                onTripChange={selectTrip}
-            />
-            {settings && (
-                <SettingsCard settings={settings} onChange={updateSettings} />
-            )}
-            {error && <p className="alert alert--error">{error}</p>}
-            {trip && expenses && debts && (
+            {session ? (
                 <>
-                    <MemberList
-                        members={trip.members}
-                        onAddMember={addMember}
+                    <SessionBar session={session} onLogout={logout} />
+                    <TripDashboard
+                        session={session}
+                        onSessionExpired={logout}
                     />
-                    <ExpenseForm
-                        key={`${trip.id}-${trip.members.length}`}
-                        members={trip.members}
-                        onAddExpense={addExpense}
-                    />
-                    <ExpenseList members={trip.members} expenses={expenses} />
-                    <DebtSummary debts={debts} />
                 </>
+            ) : (
+                <LoginForm onLogin={login} />
             )}
         </main>
     );

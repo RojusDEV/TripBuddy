@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { tripApi } from "./api";
+import { SessionExpiredError, tripApi } from "./api";
 import type {
     Debts,
     Expense,
@@ -14,14 +14,14 @@ type TripDetails = {
     debts: Debts;
 };
 
-export const useTrips = (tenantId: string) => {
+export const useTrips = (token: string, onSessionExpired: () => void) => {
     const [settings, setSettings] = useState<TenantSettings | null>(null);
     const [trips, setTrips] = useState<Trip[]>([]);
     const [tripId, setTripId] = useState("");
     const [details, setDetails] = useState<TripDetails | null>(null);
     const [error, setError] = useState("");
 
-    const api = tripApi(tenantId);
+    const api = tripApi(token);
 
     const tryAction = async (action: () => Promise<void>) => {
         setError("");
@@ -29,6 +29,10 @@ export const useTrips = (tenantId: string) => {
             await action();
             return true;
         } catch (e) {
+            if (e instanceof SessionExpiredError) {
+                onSessionExpired();
+                return false;
+            }
             setError(e instanceof Error ? e.message : String(e));
             return false;
         }
@@ -65,7 +69,7 @@ export const useTrips = (tenantId: string) => {
     useEffect(() => {
         openTrip("");
         tryAction(loadTenant);
-    }, [tenantId]);
+    }, [token]);
 
     return {
         settings,

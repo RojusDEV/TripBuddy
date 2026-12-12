@@ -2,12 +2,15 @@ import type {
     Debts,
     Expense,
     NewExpense,
+    Session,
     TenantSettings,
     Trip,
 } from "./types";
 
+export class SessionExpiredError extends Error {}
+
 const request = async <T>(
-    tenantId: string,
+    token: string | null,
     path: string,
     method = "GET",
     body?: unknown,
@@ -15,31 +18,37 @@ const request = async <T>(
     const response = await fetch("/api" + path, {
         method,
         headers: {
-            "X-Tenant-Id": tenantId,
             "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await response.json().catch(() => null);
 
+    if (response.status === 401 && token) {
+        throw new SessionExpiredError(data?.detail);
+    }
     if (!response.ok) {
         throw new Error(data?.detail ?? `Klaida ${response.status}`);
     }
     return data;
 };
 
-const tenantClient = (tenantId: string) => ({
-    get: <T>(path: string) => request<T>(tenantId, path),
+export const login = (username: string, password: string) =>
+    request<Session>(null, "/auth/login", "POST", { username, password });
+
+const authorizedClient = (token: string) => ({
+    get: <T>(path: string) => request<T>(token, path),
     post: <T>(path: string, body: unknown) =>
-        request<T>(tenantId, path, "POST", body),
+        request<T>(token, path, "POST", body),
     put: <T>(path: string, body: unknown) =>
-        request<T>(tenantId, path, "PUT", body),
+        request<T>(token, path, "PUT", body),
 });
 
 const tripPath = (id: string, resource = "") => `/trips/${id}${resource}`;
 
-export const tripApi = (tenantId: string) => {
-    const { get, post, put } = tenantClient(tenantId);
+export const tripApi = (token: string) => {
+    const { get, post, put } = authorizedClient(token);
 
     return {
         getSettings: () => get<TenantSettings>("/settings"),

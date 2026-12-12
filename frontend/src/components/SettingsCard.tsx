@@ -2,10 +2,11 @@ import type { RemainderPolicy, TenantSettings } from "../types";
 
 type Props = {
     settings: TenantSettings;
+    canEdit: boolean;
     onChange: (settings: TenantSettings) => void;
 };
 
-const SettingsCard = ({ settings, onChange }: Props) => (
+const SettingsCard = ({ settings, canEdit, onChange }: Props) => (
     <section className="card">
         <h2 className="card__title">Kliento nustatymai</h2>
         <label className="form-row">
@@ -13,6 +14,7 @@ const SettingsCard = ({ settings, onChange }: Props) => (
             <select
                 className="form-row__input"
                 value={settings.remainderPolicy}
+                disabled={!canEdit}
                 onChange={(e) =>
                     onChange({
                         remainderPolicy: e.target.value as RemainderPolicy,
@@ -24,6 +26,11 @@ const SettingsCard = ({ settings, onChange }: Props) => (
                 </option>
                 <option value="PAYER">išlaidos mokėtojui</option>
             </select>
+            {!canEdit && (
+                <span className="checkbox__hint">
+                    keisti gali tik administratorius
+                </span>
+            )}
         </label>
     </section>
 );
