@@ -19,7 +19,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfig.class)
 class TenantIsolationTest {
 
-    private static final String TENANT_HEADER = "X-Tenant-Id";
     private static final long RIGA_TRIP_OF_TENANT_1 = 1L;
 
     @Autowired
@@ -28,16 +27,19 @@ class TenantIsolationTest {
     @Test
     @DisplayName("Izoliacija: klientas 2 negali perskaityti ar pakeisti kliento 1 kelionės")
     void otherTenantCannotReadOrModifyTrip() throws Exception {
-        mockMvc.perform(get("/api/trips/{id}", RIGA_TRIP_OF_TENANT_1).header(TENANT_HEADER, "2"))
+        String klubas = TestLogin.bearer(mockMvc, "klubas.narys");
+        String draugija = TestLogin.bearer(mockMvc, "draugija.admin");
+
+        mockMvc.perform(get("/api/trips/{id}", RIGA_TRIP_OF_TENANT_1).header("Authorization", draugija))
                 .andExpect(status().isNotFound());
 
         mockMvc.perform(post("/api/trips/{id}/expenses", RIGA_TRIP_OF_TENANT_1)
-                        .header(TENANT_HEADER, "2")
+                        .header("Authorization", draugija)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"payerId\": 1, \"amount\": 50.00, \"description\": \"Svetima išlaida\"}"))
                 .andExpect(status().isNotFound());
 
-        mockMvc.perform(get("/api/trips/{id}/debts", RIGA_TRIP_OF_TENANT_1).header(TENANT_HEADER, "1"))
+        mockMvc.perform(get("/api/trips/{id}/debts", RIGA_TRIP_OF_TENANT_1).header("Authorization", klubas))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.members[0].paid").value(300.00))
                 .andExpect(jsonPath("$.members[1].paid").value(0.00));
