@@ -1,7 +1,17 @@
 spring:
   application:
     name: tripbuddy
+  config:
+    import: "optional:file:.env[.properties]"
+  docker:
+    compose:
+      file: compose.dev.yaml
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+
+tripbuddy:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: ${JWT_TTL:8h}

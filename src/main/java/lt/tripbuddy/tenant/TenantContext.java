@@ -1,24 +1,17 @@
 package lt.tripbuddy.tenant;
 
-public final class TenantContext {
+import lt.tripbuddy.auth.TokenService;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
-    private static final ThreadLocal<Long> CURRENT = new ThreadLocal<>();
+public final class TenantContext {
 
     private TenantContext() {}
 
-    public static void set(Long tenantId) {
-        CURRENT.set(tenantId);
-    }
-
     public static Long current() {
-        Long tenantId = CURRENT.get();
-        if (tenantId == null) {
-            throw new IllegalStateException("Kliento kontekstas nenustatytas");
+        if (SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken authentication) {
+            return authentication.getToken().getClaim(TokenService.TENANT_CLAIM);
         }
-        return tenantId;
-    }
-
-    public static void clear() {
-        CURRENT.remove();
+        throw new IllegalStateException("Kliento kontekstas nenustatytas");
     }
 }

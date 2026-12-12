@@ -84,6 +84,17 @@ Abu klientai taip pat turi vienodą kelionę „Savaitgalis Taline“ (klientas 
 
 Kelionėje Nr. 1 jau įvesta viena išlaida: „Pramogos“ (300 €, sumokėjo Ugnius, dalijama visiems trims po lygiai).
 
+## Demonstraciniai prisijungimai
+
+Visų naudotojų slaptažodis: `kelione2026`.
+
+| Naudotojas | Klientas | Rolė |
+| :--- | :--- | :--- |
+| `klubas.admin` | 1 – Studentų klubas | `ADMIN` |
+| `klubas.narys` | 1 – Studentų klubas | `USER` |
+| `draugija.admin` | 2 – Žygeivių draugija | `ADMIN` |
+| `draugija.narys` | 2 – Žygeivių draugija | `USER` |
+
 ## Kliento nustatymas: likusio cento taisyklė
 
 Kai suma nesidalija po lygiai, likę centai paskirstomi pagal kliento pasirinktą taisyklę:
