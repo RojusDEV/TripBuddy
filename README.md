@@ -6,6 +6,7 @@ Technologijos: Java 25, Spring Boot 4.1, PostgreSQL 17, Flyway, React 19, Docker
 
 ## Dokumentai
 
+* [Architektūros dokumentas](docs/architekturos-dokumentas.docx): sistemos schema, sprendimai ir pokyčiai nuo I etapo
 * [Skaičiavimo tikslumo bandymas](docs/tikslumo-bandymas.md): sąlygos, kaip pakartoti ir faktinis rezultatas
 * [I etapo dokumentas](kursinisRB.pdf)
 
